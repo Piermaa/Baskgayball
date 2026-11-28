@@ -307,6 +307,9 @@ MonoBehaviour:
   ballSpawnPosition: {fileID: 0}
   player1Hoop: {fileID: 0}
   player2Hoop: {fileID: 0}
+  randomizeHoopHeight: 1
+  symmetricHoopHeight: 1
+  hoopHeightOffsetRange: {x: -1.4, y: 1.5}
   leftBoundary: {fileID: 8158385679553840116}
   rightBoundary: {fileID: 242443565761190367}
   yMinBoundary: -15

@@ -69,6 +69,12 @@ namespace BaskgayBall.Audio
         [Tooltip("Sonido de lanzar pelota")]
         [SerializeField] private SoundEffect ballThrowSound = new SoundEffect("BallThrow", 1f, 0.95f, 1.05f, 0.05f);
 
+        [Tooltip("Sonido por cada segundo de la cuenta atras (3, 2, 1)")]
+        [SerializeField] private SoundEffect countdownTickSound = new SoundEffect("CountdownTick", 0.85f, 1f, 1f, 0.05f);
+
+        [Tooltip("Sonido al finalizar la cuenta atras (GO!)")]
+        [SerializeField] private SoundEffect countdownStartSound = new SoundEffect("CountdownStart", 1f, 1.3f, 1.35f, 0.05f);
+
         [Header("Audio Pool Settings")]
         [SerializeField] private int initialSfxPoolSize = 10;
 
@@ -394,6 +400,36 @@ namespace BaskgayBall.Audio
         public void PlayBallThrow()
         {
             PlaySound(ballThrowSound);
+        }
+
+        public void PlayCountdownTick()
+        {
+            if (countdownTickSound != null && countdownTickSound.Clips != null && countdownTickSound.Clips.Length > 0)
+            {
+                PlaySound(countdownTickSound);
+                return;
+            }
+
+            AudioClip fallbackClip = buttonPressSound?.GetRandomClip();
+            if (fallbackClip != null)
+            {
+                PlayClip(fallbackClip, 0.7f, 1f);
+            }
+        }
+
+        public void PlayCountdownStart()
+        {
+            if (countdownStartSound != null && countdownStartSound.Clips != null && countdownStartSound.Clips.Length > 0)
+            {
+                PlaySound(countdownStartSound);
+                return;
+            }
+
+            AudioClip fallbackClip = buttonPressSound?.GetRandomClip();
+            if (fallbackClip != null)
+            {
+                PlayClip(fallbackClip, 0.95f, 1.35f);
+            }
         }
 
         public void PlaySound(SoundEffect sound, float extraVolumeMultiplier = 1f)

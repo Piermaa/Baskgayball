@@ -200,13 +200,22 @@ public class CosmeticsManager
         if (GameManager.Instance.CoinsMng.Coins >= skin.cost)
         {
             GameManager.Instance.CoinsMng.RemoveCoins(skin.cost);
-            unlockedSkins.Add(skinIndex);
-            GameManager.Instance.SaveGame();
-            OnCosmeticsChanged?.Invoke();
-            return true;
+            return UnlockSkin(skinIndex);
         }
 
         return false;
+    }
+
+    public bool UnlockSkin(int skinIndex)
+    {
+        if (skinDataBase == null || skinDataBase.skins == null) return false;
+        if (skinIndex < 0 || skinIndex >= skinDataBase.skins.Length) return false;
+        if (IsSkinUnlocked(skinIndex)) return true;
+
+        unlockedSkins.Add(skinIndex);
+        GameManager.Instance?.SaveGame();
+        OnCosmeticsChanged?.Invoke();
+        return true;
     }
 
     public SkinData GetPlayerSkinData(EPlayerSide playerSide)

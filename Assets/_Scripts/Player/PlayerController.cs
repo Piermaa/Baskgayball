@@ -43,6 +43,7 @@ namespace BaskgayBall.Player
 
             GlobalEvents.OnFinishMatch += GlobalEvents_OnFinishMatch;
             GlobalEvents.OnStartMatch += GlobalEvents_OnStartMatch;
+            GlobalEvents.OnStartRound += GlobalEvents_OnStartRound;
         }
 
         private void Start()
@@ -73,6 +74,16 @@ namespace BaskgayBall.Player
             finishedMatch = false;  
         }
 
+        private void GlobalEvents_OnStartRound()
+        {
+            if (finishedMatch) return;
+
+            if (_subscribedInputManager != null && _subscribedInputManager.IsSideActive(side))
+            {
+                HandlePressStart(side);
+            }
+        }
+
         private void OnDisable()
         {
             if (_subscribedInputManager != null)
@@ -84,12 +95,14 @@ namespace BaskgayBall.Player
 
             GlobalEvents.OnFinishMatch -= GlobalEvents_OnFinishMatch;
             GlobalEvents.OnStartMatch -= GlobalEvents_OnStartMatch;
+            GlobalEvents.OnStartRound -= GlobalEvents_OnStartRound;
         }
 
         private void HandlePressStart(EPlayerSide pressedSide)
         {
             if (pressedSide != side) return;
             if (finishedMatch) return;
+            if (RoundManager.Instance != null && RoundManager.Instance.IsPlayerInputLocked) return;
             if (_modifiers != null && _modifiers.IsFrozen) return;
 
             bodyMovement?.Jump();
@@ -101,6 +114,11 @@ namespace BaskgayBall.Player
         {
             if (pressedSide != side) return;
             if (finishedMatch) return;
+            if (RoundManager.Instance != null && RoundManager.Instance.IsPlayerInputLocked)
+            {
+                bodyMovement?.SetHolding(false);
+                return;
+            }
 
             bodyMovement?.SetHolding(false);
             Vector2 throwVelocity = arm != null ? arm.EndChargeAndGetThrowVelocity() : Vector2.zero;

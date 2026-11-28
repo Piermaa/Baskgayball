@@ -23,7 +23,9 @@ namespace BaskgayBall.PowerUps
 
         private void Start()
         {
-            if (GameManager.Instance.GameModeMng.IsChaosMode)
+            if (GameManager.Instance != null &&
+                GameManager.Instance.GameModeMng.IsChaosMode &&
+                (RoundManager.Instance == null || RoundManager.Instance.IsRoundActive))
             {
                 StartPowerUpsRoutine();
             }
@@ -46,7 +48,7 @@ namespace BaskgayBall.PowerUps
         }
         private void HandleStartRound()
         {
-            if (GameManager.Instance.GameModeMng.IsChaosMode)
+            if (GameManager.Instance != null && GameManager.Instance.GameModeMng.IsChaosMode)
             {
                 StartPowerUpsRoutine();
             }

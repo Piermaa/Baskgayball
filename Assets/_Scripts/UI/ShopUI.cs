@@ -22,6 +22,9 @@ public class ShopUI : MonoBehaviour
 
     private readonly List<ShopItemUI> spawnedItems = new List<ShopItemUI>();
     private bool isInitialized = false;
+    private CoinsManager subscribedCoinsMng;
+    private CosmeticsManager subscribedCosmeticsMng;
+    private RewardedAdManager subscribedRewardedMng;
 
     private CosmeticsManager CosmeticsMng => GameManager.Instance?.CosmeticsMng;
     private CoinsManager CoinsMng => GameManager.Instance?.CoinsMng;
@@ -37,16 +40,65 @@ public class ShopUI : MonoBehaviour
         if (closeShopButton != null) closeShopButton.onClick.AddListener(CloseShop);
     }
 
+    private void Start()
+    {
+        EnsureSubscriptions();
+    }
+
     private void OnEnable()
     {
-        if (CoinsMng != null) CoinsMng.OnCoinsChanged += HandleCoinsChanged;
-        if (CosmeticsMng != null) CosmeticsMng.OnCosmeticsChanged += RefreshAllItems;
+        EnsureSubscriptions();
     }
 
     private void OnDisable()
     {
-        if (CoinsMng != null) CoinsMng.OnCoinsChanged -= HandleCoinsChanged;
-        if (CosmeticsMng != null) CosmeticsMng.OnCosmeticsChanged -= RefreshAllItems;
+        UnsubscribeAll();
+    }
+
+    private void EnsureSubscriptions()
+    {
+        if (CoinsMng != null && subscribedCoinsMng != CoinsMng)
+        {
+            if (subscribedCoinsMng != null) subscribedCoinsMng.OnCoinsChanged -= HandleCoinsChanged;
+            subscribedCoinsMng = CoinsMng;
+            subscribedCoinsMng.OnCoinsChanged += HandleCoinsChanged;
+        }
+
+        if (CosmeticsMng != null && subscribedCosmeticsMng != CosmeticsMng)
+        {
+            if (subscribedCosmeticsMng != null) subscribedCosmeticsMng.OnCosmeticsChanged -= RefreshAllItems;
+            subscribedCosmeticsMng = CosmeticsMng;
+            subscribedCosmeticsMng.OnCosmeticsChanged += RefreshAllItems;
+        }
+
+        RewardedAdManager adMng = RewardedAdManager.Instance;
+        if (adMng != null && subscribedRewardedMng != adMng)
+        {
+            if (subscribedRewardedMng != null) subscribedRewardedMng.OnAdAvailabilityChanged -= RefreshAllItems;
+            subscribedRewardedMng = adMng;
+            subscribedRewardedMng.OnAdAvailabilityChanged += RefreshAllItems;
+        }
+    }
+
+    private void UnsubscribeAll()
+    {
+        if (subscribedCoinsMng != null)
+        {
+            subscribedCoinsMng.OnCoinsChanged -= HandleCoinsChanged;
+            subscribedCoinsMng = null;
+        }
+
+        if (subscribedCosmeticsMng != null)
+        {
+            subscribedCosmeticsMng.OnCosmeticsChanged -= RefreshAllItems;
+            subscribedCosmeticsMng = null;
+        }
+
+        if (subscribedRewardedMng != null)
+        {
+            subscribedRewardedMng.OnAdAvailabilityChanged -= RefreshAllItems;
+            subscribedRewardedMng = null;
+        }
     }
 
     public void OpenShop()
@@ -56,6 +108,10 @@ public class ShopUI : MonoBehaviour
             shopPanel.SetActive(true);
         }
 
+        RewardedAdManager adMng = RewardedAdManager.GetOrCreateInstance();
+        adMng.EnsureAdLoaded();
+
+        EnsureSubscriptions();
         InitializeGridIfNeeded();
         RefreshAllItems();
         UpdateCoinsDisplay();
@@ -75,22 +131,54 @@ public class ShopUI : MonoBehaviour
         if (CosmeticsMng == null || CosmeticsMng.skinDataBase == null || itemsContainer == null || itemPrefab == null)
             return;
 
-        // Limpiamos cualquier hijo que haya quedado de prueba en el contenedor
-        foreach (Transform child in itemsContainer)
-        {
-            Destroy(child.gameObject);
-        }
         spawnedItems.Clear();
 
         SkinData[] skins = CosmeticsMng.skinDataBase.skins;
-        for (int i = 0; i < skins.Length; i++)
-        {
-            SkinData skin = skins[i];
-            if (skin == null) continue;
+        ShopItemUI[] preplacedItems = itemsContainer.GetComponentsInChildren<ShopItemUI>(true);
 
-            ShopItemUI item = Instantiate(itemPrefab, itemsContainer);
-            item.Setup(i, skin, OnItemActionCompleted);
-            spawnedItems.Add(item);
+        if (preplacedItems.Length > 0)
+        {
+            for (int i = 0; i < skins.Length; i++)
+            {
+                SkinData skin = skins[i];
+                if (skin == null) continue;
+
+                ShopItemUI item;
+                if (i < preplacedItems.Length)
+                {
+                    item = preplacedItems[i];
+                    item.gameObject.SetActive(true);
+                }
+                else
+                {
+                    item = Instantiate(itemPrefab, itemsContainer);
+                }
+
+                item.Setup(i, skin, OnItemActionCompleted);
+                spawnedItems.Add(item);
+            }
+
+            for (int i = skins.Length; i < preplacedItems.Length; i++)
+            {
+                preplacedItems[i].gameObject.SetActive(false);
+            }
+        }
+        else
+        {
+            foreach (Transform child in itemsContainer)
+            {
+                Destroy(child.gameObject);
+            }
+
+            for (int i = 0; i < skins.Length; i++)
+            {
+                SkinData skin = skins[i];
+                if (skin == null) continue;
+
+                ShopItemUI item = Instantiate(itemPrefab, itemsContainer);
+                item.Setup(i, skin, OnItemActionCompleted);
+                spawnedItems.Add(item);
+            }
         }
 
         isInitialized = true;

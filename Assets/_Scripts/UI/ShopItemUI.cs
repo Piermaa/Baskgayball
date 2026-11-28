@@ -5,6 +5,11 @@ using BaskgayBall.Input;
 
 public class ShopItemUI : MonoBehaviour
 {
+    [Header("Unlock Settings")]
+    [Tooltip("Define si este elemento se compra con monedas o mirando una Rewarded Ad. Si esta en Coins pero el SkinData tiene RewardedAd, tambien usara RewardedAd.")]
+    [SerializeField] private ESkinUnlockType unlockType = ESkinUnlockType.Coins;
+    [SerializeField] private string rewardedAdButtonText = "Watch Ad";
+
     [Header("Skin Info")]
     [SerializeField] private Image skinPreviewImage;
     [SerializeField] private TextMeshProUGUI skinNameText;
@@ -32,6 +37,21 @@ public class ShopItemUI : MonoBehaviour
         if (buyButton != null) buyButton.onClick.AddListener(OnBuyClicked);
         if (equipP1Button != null) equipP1Button.onClick.AddListener(OnEquipP1Clicked);
         if (equipP2Button != null) equipP2Button.onClick.AddListener(OnEquipP2Clicked);
+    }
+
+    public ESkinUnlockType GetEffectiveUnlockType()
+    {
+        if (unlockType == ESkinUnlockType.RewardedAd)
+        {
+            return ESkinUnlockType.RewardedAd;
+        }
+
+        if (skinData != null && skinData.unlockType == ESkinUnlockType.RewardedAd)
+        {
+            return ESkinUnlockType.RewardedAd;
+        }
+
+        return ESkinUnlockType.Coins;
     }
 
     public void Setup(int index, SkinData data, System.Action onActionCallback)
@@ -64,17 +84,38 @@ public class ShopItemUI : MonoBehaviour
 
         if (!isUnlocked)
         {
-            // Bloqueada: mostrar botón de comprar con precio
-            if (buyButton != null)
-            {
-                buyButton.gameObject.SetActive(true);
-                int currentCoins = CoinsMng != null ? CoinsMng.Coins : 0;
-                buyButton.interactable = currentCoins >= skinData.cost;
-            }
+            ESkinUnlockType effectiveUnlock = GetEffectiveUnlockType();
 
-            if (priceText != null)
+            if (effectiveUnlock == ESkinUnlockType.RewardedAd)
             {
-                priceText.text = $"${skinData.cost}";
+                RewardedAdManager adMng = RewardedAdManager.Instance;
+                bool adReady = adMng != null && adMng.IsRewardedAdReady;
+
+                if (buyButton != null)
+                {
+                    buyButton.gameObject.SetActive(true);
+                    buyButton.interactable = adReady;
+                }
+
+                if (priceText != null)
+                {
+                    priceText.text = rewardedAdButtonText;
+                }
+            }
+            else
+            {
+                // Bloqueada: mostrar botón de comprar con precio en monedas
+                if (buyButton != null)
+                {
+                    buyButton.gameObject.SetActive(true);
+                    int currentCoins = CoinsMng != null ? CoinsMng.Coins : 0;
+                    buyButton.interactable = currentCoins >= skinData.cost;
+                }
+
+                if (priceText != null)
+                {
+                    priceText.text = $"${skinData.cost}";
+                }
             }
 
             if (equipContainer != null) equipContainer.SetActive(false);
@@ -111,6 +152,15 @@ public class ShopItemUI : MonoBehaviour
     private void OnBuyClicked()
     {
         if (CosmeticsMng == null) return;
+
+        if (GetEffectiveUnlockType() == ESkinUnlockType.RewardedAd)
+        {
+            RewardedAdManager adMng = RewardedAdManager.GetOrCreateInstance();
+            adMng.ShowRewardedForSkin(skinIndex, onActionCompleted);
+            RefreshState();
+            return;
+        }
+
         if (CosmeticsMng.TryBuySkin(skinIndex))
         {
             onActionCompleted?.Invoke();
@@ -129,4 +179,3 @@ public class ShopItemUI : MonoBehaviour
         onActionCompleted?.Invoke();
     }
 }
-

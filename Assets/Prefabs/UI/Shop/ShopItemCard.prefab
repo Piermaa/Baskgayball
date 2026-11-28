@@ -1179,6 +1179,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eef1693511d84704a858cc71b378b6b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopItemUI
+  unlockType: 0
+  rewardedAdButtonText: Watch Ad
   skinPreviewImage: {fileID: 8851923814061084744}
   skinNameText: {fileID: 220999418605937348}
   buyButton: {fileID: 1122505377384475295}

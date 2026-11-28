@@ -21,6 +21,8 @@ public static class GlobalEvents
     public static event Action OnStartRound;
     public static event Action OnFinishMatch;
     public static event Action OnStartMatch;
+    public static event Action<int> OnCountdownTick;
+    public static event Action OnCountdownFinished;
 
     public static void DispatchScoreChange(int player1Score, int player2Score, EPlayerSide scoringPlayer)
     {
@@ -52,5 +54,15 @@ public static class GlobalEvents
     public static void DispatchStartMatch()
     {
         OnStartMatch?.Invoke();
+    }
+
+    public static void DispatchCountdownTick(int remainingSeconds)
+    {
+        OnCountdownTick?.Invoke(remainingSeconds);
+    }
+
+    public static void DispatchCountdownFinished()
+    {
+        OnCountdownFinished?.Invoke();
     }
 }

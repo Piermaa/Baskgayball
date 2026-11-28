@@ -19,16 +19,25 @@ public class GoalUI : MonoBehaviour
     private void OnEnable()
     {
         GlobalEvents.OnGameScoreChange += GlobalEvents_OnGameScoreChange;
-        GlobalEvents.OnStartRound += GlobalEvents_OnStartRound;
+        GlobalEvents.OnStartRound += HideGoalText;
+        GlobalEvents.OnFinishRound += HideGoalText;
+        GlobalEvents.OnCountdownTick += GlobalEvents_OnCountdownTick;
     }
 
     private void OnDisable()
     {
         GlobalEvents.OnGameScoreChange -= GlobalEvents_OnGameScoreChange;
-        GlobalEvents.OnStartRound -= GlobalEvents_OnStartRound;
+        GlobalEvents.OnStartRound -= HideGoalText;
+        GlobalEvents.OnFinishRound -= HideGoalText;
+        GlobalEvents.OnCountdownTick -= GlobalEvents_OnCountdownTick;
     }
 
-    private void GlobalEvents_OnStartRound()
+    private void GlobalEvents_OnCountdownTick(int _)
+    {
+        HideGoalText();
+    }
+
+    private void HideGoalText()
     {
         if (text != null)
         {

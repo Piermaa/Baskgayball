@@ -53,6 +53,7 @@ public class TutorialUI : MonoBehaviour
         }
 
         TrySubscribeInput();
+        GlobalEvents.OnStartRound += HandleStartRound;
     }
 
     private void Start()
@@ -78,6 +79,7 @@ public class TutorialUI : MonoBehaviour
     private void OnDisable()
     {
         UnsubscribeInput();
+        GlobalEvents.OnStartRound -= HandleStartRound;
     }
 
     private void OnValidate()
@@ -189,8 +191,27 @@ public class TutorialUI : MonoBehaviour
         }
     }
 
+    private void HandleStartRound()
+    {
+        if (_subscribedInputManager == null) return;
+
+        if (_subscribedInputManager.IsSideActive(EPlayerSide.Player1))
+        {
+            HandlePressStart(EPlayerSide.Player1);
+        }
+        if (_subscribedInputManager.IsSideActive(EPlayerSide.Player2))
+        {
+            HandlePressStart(EPlayerSide.Player2);
+        }
+    }
+
     private void HandlePressStart(EPlayerSide side)
     {
+        if (RoundManager.Instance != null && RoundManager.Instance.IsPlayerInputLocked)
+        {
+            return;
+        }
+
         switch (side)
         {
             case EPlayerSide.Player1:
@@ -206,6 +227,11 @@ public class TutorialUI : MonoBehaviour
 
     private void HandlePressEnd(EPlayerSide side)
     {
+        if (RoundManager.Instance != null && RoundManager.Instance.IsPlayerInputLocked)
+        {
+            return;
+        }
+
         switch (side)
         {
             case EPlayerSide.Player1:

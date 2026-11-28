@@ -265,6 +265,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BaskgayBall.Goal.Goal
   ownerSide: 0
   facesRight: 1
+  movableUpperParts:
+  - {fileID: 6720315032641763920}
+  - {fileID: 1598455501412399174}
+  - {fileID: 5967517161011459095}
+  - {fileID: 272108778705433801}
+  - {fileID: 1450643955916137809}
+  - {fileID: 7261715494026504024}
+  poleRenderer: {fileID: 7170919460680583242}
+  poleCollider: {fileID: 3340342748600201317}
+  minPoleHeight: 1
 --- !u!1 &3207342321259740784
 GameObject:
   m_ObjectHideFlags: 0
