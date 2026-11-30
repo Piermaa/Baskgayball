@@ -734,6 +734,18 @@ PrefabInstance:
       propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3829796559985173871, guid: 0419319c0815e8241af140e291d80253, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -7217743329529029517, guid: 5b6ad44deb79ca444803e7bcecafc6d8, type: 3}
+    - target: {fileID: 3829796559985173871, guid: 0419319c0815e8241af140e291d80253, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3829796559985173871, guid: 0419319c0815e8241af140e291d80253, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3851911830422182617, guid: 0419319c0815e8241af140e291d80253, type: 3}
       propertyPath: m_fontSize
       value: 22
@@ -904,8 +916,38 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2422936386518214286, guid: 0419319c0815e8241af140e291d80253, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1395906198}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1288703610244406617, guid: 0419319c0815e8241af140e291d80253, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3086739756101030936}
   m_SourcePrefab: {fileID: 100100000, guid: 0419319c0815e8241af140e291d80253, type: 3}
+--- !u!1 &3086739756101030935 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1288703610244406617, guid: 0419319c0815e8241af140e291d80253, type: 3}
+  m_PrefabInstance: {fileID: 3086739756101030934}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &3086739756101030936
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3086739756101030935}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: a4c4ca69499b592459b0894087775432, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &6289116442633045983
 PrefabInstance:
   m_ObjectHideFlags: 0

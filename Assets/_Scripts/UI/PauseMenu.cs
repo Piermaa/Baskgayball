@@ -27,6 +27,8 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private bool disableTouchInputOnPause = true;
 
     public bool IsPaused => isPaused;
+    public Button PauseHUDButton => pauseHUDButton;
+
     private bool isPaused = false;
 
     private void Awake()
@@ -42,6 +44,43 @@ public class PauseMenu : MonoBehaviour
         if (resumeButton != null) resumeButton.onClick.AddListener(Resume);
         if (restartButton != null) restartButton.onClick.AddListener(Restart);
         if (mainMenuButton != null) mainMenuButton.onClick.AddListener(ReturnToMainMenu);
+    }
+
+    private void OnEnable()
+    {
+        GlobalEvents.OnFinishMatch += HandleFinishMatch;
+        GlobalEvents.OnStartMatch += HandleStartMatch;
+    }
+
+    private void OnDisable()
+    {
+        GlobalEvents.OnFinishMatch -= HandleFinishMatch;
+        GlobalEvents.OnStartMatch -= HandleStartMatch;
+    }
+
+    private void HandleFinishMatch()
+    {
+        // Ocultar botón de pausa durante y después del final de partida
+        if (pauseHUDButton != null)
+        {
+            pauseHUDButton.gameObject.SetActive(false);
+        }
+
+        // Si estaba pausado al terminar, cerrar el panel y restaurar timeScale
+        if (isPaused)
+        {
+            if (pausePanel != null) pausePanel.SetActive(false);
+            isPaused = false;
+            Time.timeScale = 1f;
+        }
+    }
+
+    private void HandleStartMatch()
+    {
+        if (pauseHUDButton != null)
+        {
+            pauseHUDButton.gameObject.SetActive(true);
+        }
     }
 
     private void Update()
@@ -88,9 +127,13 @@ public class PauseMenu : MonoBehaviour
             pauseHUDButton.gameObject.SetActive(false);
         }
 
-        if (disableTouchInputOnPause && TouchInputManager.Instance != null)
+        if (TouchInputManager.Instance != null)
         {
-            TouchInputManager.Instance.enabled = false;
+            TouchInputManager.Instance.ClearAllTouches();
+            if (disableTouchInputOnPause)
+            {
+                TouchInputManager.Instance.enabled = false;
+            }
         }
     }
 
@@ -112,9 +155,13 @@ public class PauseMenu : MonoBehaviour
             pauseHUDButton.gameObject.SetActive(true);
         }
 
-        if (disableTouchInputOnPause && TouchInputManager.Instance != null)
+        if (TouchInputManager.Instance != null)
         {
-            TouchInputManager.Instance.enabled = true;
+            TouchInputManager.Instance.ClearAllTouches();
+            if (disableTouchInputOnPause)
+            {
+                TouchInputManager.Instance.enabled = true;
+            }
         }
     }
 

@@ -1,9 +1,11 @@
 using GoogleMobileAds.Api;
+using GoogleMobileAds.Common;
 using UnityEngine;
 
 public class InterstitialAdManager : MonoBehaviour
 {
     private InterstitialAd interstitialAd;
+    private bool isShowingForMatchEnd = false;
 
     private void Start()
     {
@@ -96,10 +98,12 @@ public class InterstitialAdManager : MonoBehaviour
             !interstitialAd.CanShowAd()
         )
         {
-            Debug.Log("Interstitial unavailable");
+            Debug.Log("Interstitial unavailable, skipping to reward sequence.");
+            GlobalEvents.DispatchPostMatchAdClosed();
             return;
         }
 
+        isShowingForMatchEnd = true;
         interstitialAd.Show();
     }
 
@@ -107,18 +111,43 @@ public class InterstitialAdManager : MonoBehaviour
     {
         interstitialAd.OnAdFullScreenContentClosed += () =>
         {
-            interstitialAd.Destroy();
-            interstitialAd = null;
-            LoadInterstitial();
+            MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            {
+                if (interstitialAd != null)
+                {
+                    interstitialAd.Destroy();
+                    interstitialAd = null;
+                }
+                LoadInterstitial();
+
+                if (isShowingForMatchEnd)
+                {
+                    isShowingForMatchEnd = false;
+                    GlobalEvents.DispatchPostMatchAdClosed();
+                }
+            });
         };
 
         interstitialAd.OnAdFullScreenContentFailed += error =>
         {
-            Debug.Log(
-                $"Error showing interstitial: {error}"
-            );
-            interstitialAd.Destroy();
-            interstitialAd = null;
+            MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            {
+                Debug.Log(
+                    $"Error showing interstitial: {error}"
+                );
+                if (interstitialAd != null)
+                {
+                    interstitialAd.Destroy();
+                    interstitialAd = null;
+                }
+                LoadInterstitial();
+
+                if (isShowingForMatchEnd)
+                {
+                    isShowingForMatchEnd = false;
+                    GlobalEvents.DispatchPostMatchAdClosed();
+                }
+            });
         };
     }
 

@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1604a5d782186b248a3ba93a15cacf4b, type: 3}
   m_Name: SurfaceProfile_Sand
   m_EditorClassIdentifier: Assembly-CSharp::BaskgayBall.Stage.SurfaceProfile
-  groundColor: {r: 0.875722, g: 0.90588236, b: 0.14901958, a: 1}
+  groundColor: {r: 1, g: 1, b: 1, a: 0}
+  backgroundSprite: {fileID: -952916918250892644, guid: e4d53c112d643c342878cfdfaea11b45, type: 3}
   material: {fileID: 6200000, guid: 7f0b9b712dcd4ed4f90e7a5b3d01fca9, type: 2}
   uprightSpringMultiplier: 1.7
   uprightDampingMultiplier: 1.7
-  landingWobbleMultiplier: 0.5
+  landingWobbleMultiplier: 0.7
   groundHorizontalDrag: 3

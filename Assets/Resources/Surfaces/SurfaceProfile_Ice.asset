@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1604a5d782186b248a3ba93a15cacf4b, type: 3}
   m_Name: SurfaceProfile_Ice
   m_EditorClassIdentifier: Assembly-CSharp::BaskgayBall.Stage.SurfaceProfile
-  groundColor: {r: 0, g: 1, b: 0.9800041, a: 1}
+  groundColor: {r: 1, g: 1, b: 1, a: 0}
+  backgroundSprite: {fileID: 4024453953662502097, guid: 63808173a9f2b064e9f5ed0d6b8fea53, type: 3}
   material: {fileID: 6200000, guid: c35f83fde191eba46958018212c6d59c, type: 2}
   uprightSpringMultiplier: 0.8
   uprightDampingMultiplier: 0.4

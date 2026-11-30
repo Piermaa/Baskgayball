@@ -118,16 +118,33 @@ namespace BaskgayBall.Input
         {
             if (EventSystem.current == null) return false;
 
+            // 1. Raycast manual directo contra los gráficos de UI en la posición exacta de la pantalla.
+            // Esto soluciona que en móviles Touch.onFingerDown se dispare antes de que EventSystem actualice su puntero.
+            PointerEventData eventData = new PointerEventData(EventSystem.current)
+            {
+                position = screenPosition
+            };
+
+            List<RaycastResult> results = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(eventData, results);
+            if (results.Count > 0)
+            {
+                return true;
+            }
+
+            // 2. Comprobación estándar de EventSystem como respaldo
             if (touchId == MouseSimulatedId)
             {
                 return EventSystem.current.IsPointerOverGameObject();
             }
 
-            return EventSystem.current.IsPointerOverGameObject(touchId);
+            return EventSystem.current.IsPointerOverGameObject(touchId) || EventSystem.current.IsPointerOverGameObject();
         }
 
         private void TryRegisterTouch(Vector2 screenPosition, int touchId)
         {
+            if (Time.timeScale == 0f) return;
+
             EPlayerSide side = GetSideFromScreenPosition(screenPosition);
 
             if (_activeTouchIdBySide.ContainsKey(side))

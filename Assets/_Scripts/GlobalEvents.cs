@@ -21,6 +21,7 @@ public static class GlobalEvents
     public static event Action OnStartRound;
     public static event Action OnFinishMatch;
     public static event Action OnStartMatch;
+    public static event Action OnPostMatchAdClosed;
     public static event Action<int> OnCountdownTick;
     public static event Action OnCountdownFinished;
 
@@ -49,6 +50,11 @@ public static class GlobalEvents
     public static void DispatchFinishMatch()
     {
         OnFinishMatch?.Invoke();
+    }
+
+    public static void DispatchPostMatchAdClosed()
+    {
+        OnPostMatchAdClosed?.Invoke();
     }
 
     public static void DispatchStartMatch()

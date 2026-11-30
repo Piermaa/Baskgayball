@@ -49,6 +49,7 @@ public class RoundManager : MonoBehaviour, IResettable
 
     [Header("Coins")]
     [SerializeField] private int coinsToAddWhenMatchEnds = 50;
+    public int CoinsToAddWhenMatchEnds => coinsToAddWhenMatchEnds;
     public int player1Score = 0;
     public int player2Score = 0;
 
@@ -368,11 +369,6 @@ public class RoundManager : MonoBehaviour, IResettable
     {
         StopCountdown();
         IsRoundActive = false;
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.CoinsMng.AddCoins(coinsToAddWhenMatchEnds);
-            GameManager.Instance.SaveGame();
-        }
         GlobalEvents.DispatchFinishMatch();
     }
 }
