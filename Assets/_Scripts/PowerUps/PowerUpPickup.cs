@@ -17,6 +17,7 @@ namespace BaskgayBall.PowerUps
         [Header("Renderers")]
         [SerializeField] private SpriteRenderer iconRenderer;
         [SerializeField] private SpriteRenderer iconBgRenderer;
+        [SerializeField] private bool showBackground = false;
 
         [Header("VFX - Inward Spawn")]
         [SerializeField] private ParticleSystem spawnVfxPrefab;
@@ -96,7 +97,11 @@ namespace BaskgayBall.PowerUps
             Color polarityColor = definition.Polarity == EPowerUpPolarity.Positive ? positiveColor : negativeColor;
             if (iconBgRenderer != null)
             {
-                iconBgRenderer.color = polarityColor;
+                iconBgRenderer.gameObject.SetActive(showBackground);
+                if (showBackground)
+                {
+                    iconBgRenderer.color = polarityColor;
+                }
             }
 
             // Update base colors for alpha blending
@@ -350,24 +355,14 @@ namespace BaskgayBall.PowerUps
                 return;
             }
 
-            if (iconRenderer != null)
-            {
-                iconRenderer.enabled = active;
-            }
-
-            if (iconBgRenderer != null)
-            {
-                iconBgRenderer.enabled = active;
-            }
-
             if (_cachedRenderers == null || _cachedRenderers.Length == 0)
             {
-                _cachedRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+                CacheRendererColors();
             }
 
             for (int i = 0; i < _cachedRenderers.Length; i++)
             {
-                if (_cachedRenderers[i] != null)
+                if (_cachedRenderers[i] != null && _cachedRenderers[i].gameObject.activeInHierarchy)
                 {
                     _cachedRenderers[i].enabled = active;
                 }
@@ -396,7 +391,7 @@ namespace BaskgayBall.PowerUps
         private void CacheRendererColors()
         {
             _baseRendererColors.Clear();
-            _cachedRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+            _cachedRenderers = GetComponentsInChildren<SpriteRenderer>(false);
 
             for (int i = 0; i < _cachedRenderers.Length; i++)
             {

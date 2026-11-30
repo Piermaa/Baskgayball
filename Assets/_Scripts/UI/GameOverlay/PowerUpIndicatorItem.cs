@@ -7,8 +7,8 @@ namespace BaskgayBall.PowerUps
     {
         [SerializeField] private Image iconImage;
         [SerializeField] private Image radialFillImage;
-        [SerializeField] private Color positiveColor = Color.green;
-        [SerializeField] private Color negativeColor = Color.red;
+        [SerializeField] private Color positiveColor = new Color(0f, 1f, 0f, 0.5f);
+        [SerializeField] private Color negativeColor = new Color(1f, 0f, 0f, 0.5f);
 
         private ActivePowerUp _active;
 
@@ -16,6 +16,7 @@ namespace BaskgayBall.PowerUps
         {
             _active = active;
             iconImage.sprite = active.Definition.Icon;
+            iconImage.preserveAspect = true;
 
             EPowerUpPolarity polarity = active.Definition.Polarity;
 
